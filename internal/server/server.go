@@ -4,10 +4,10 @@ package server
 import (
 	"context"
 	"errors"
-	"gatewayd/internal/config"
 	"log/slog"
 	"net"
 	"net/http"
+	"vgateway/internal/config"
 )
 
 // Run serves h until ctx is cancelled, then drains in-flight requests for at
