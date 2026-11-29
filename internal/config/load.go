@@ -5,10 +5,10 @@ package config
 
 import (
 	"bytes"
-	"strings"
-	"os"
 	"fmt"
+	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/BurntSushi/toml"
 	"github.com/goccy/go-yaml"
@@ -33,7 +33,7 @@ func Load(path string) (Config, error) {
 			return Config{}, fmt.Errorf("parse %s: unknown keys %v", path, un)
 		}
 	case ".yaml", ".yml":
-		dec :=  yaml.NewDecoder(bytes.NewReader(raw), yaml.Strict())
+		dec := yaml.NewDecoder(bytes.NewReader(raw), yaml.Strict())
 		if err := dec.Decode(&cfg); err != nil {
 			return Config{}, fmt.Errorf("parse %s: %w", path, err)
 		}

@@ -78,3 +78,26 @@ upstreams = ["ftp://x"]
 		}
 	}
 }
+
+func TestProxyValidation(t *testing.T) {
+	body := `
+[server]
+write_timeout = "10s"
+[proxy]
+max_idle_conns_per_host = 0
+upstream_timeout = "20s"
+[[routes]]
+path = "/a"
+upstreams = ["http://x:1"]
+timeout = "60s"
+`
+	_, err := Load(write(t, "p.toml", body))
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	for _, want := range []string{"max_idle_conns_per_host", "proxy.upstream_timeout", "routes[0].timeout"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error missing %q:\n%v", want, err)
+		}
+	}
+}

@@ -1,0 +1,14 @@
+# Benchmark profile: quiet logs, no per-request extras.
+[server]
+port = 8080
+
+[log]
+level = "warn"
+
+[proxy]
+max_idle_conns_per_host = 256
+
+[[routes]]
+path = "/bench"
+upstreams = ["http://127.0.0.1:9001", "http://127.0.0.1:9002", "http://127.0.0.1:9003"]
+strip_prefix = true

@@ -16,6 +16,7 @@ import (
 	"syscall"
 
 	"vgateway/internal/config"
+	"vgateway/internal/proxy"
 	"vgateway/internal/server"
 )
 
@@ -55,15 +56,24 @@ func run() error {
 	log := newLogger(cfg.Log)
 	slog.SetDefault(log)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	gw, err := proxy.New(cfg, log)
+	if err != nil {
+		return err
+	}
+	// The gateway dispatches by itself: ServeMux would redirect unclean paths
+	// before our path sanitizing could see them.
+	root := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/healthz" && r.Method == http.MethodGet {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"status":"ok"}`))
+			return
+		}
+		gw.ServeHTTP(w, r)
 	})
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return server.Run(ctx, cfg.Server, mux, log, nil)
+	return server.Run(ctx, cfg.Server, root, log, nil)
 }
 
 func newLogger(c config.LogConfig) *slog.Logger {
